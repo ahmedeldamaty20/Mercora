@@ -363,3 +363,7 @@ MigrationBackup/
 FodyWeavers.xsd
 
 *.json
+
+# Windows folder customization
+desktop.ini
+folderico-*.ico
