@@ -23,8 +23,7 @@ public class ProductBrandTests
     [InlineData("   ")]
     public void Constructor_WithInvalidName_ShouldThrow(string? name)
     {
-        Assert.ThrowsAny<ArgumentException>(
-            () => new ProductBrand(name!, "samsung.jpg"));
+        Assert.ThrowsAny<ArgumentException>(() => new ProductBrand(name!, "samsung.jpg"));
     }
 
     [Theory]
@@ -33,8 +32,7 @@ public class ProductBrandTests
     [InlineData("   ")]
     public void Constructor_WithInvalidImage_ShouldThrow(string? image)
     {
-        Assert.ThrowsAny<ArgumentException>(
-            () => new ProductBrand("Samsung", image!));
+        Assert.ThrowsAny<ArgumentException>(() => new ProductBrand("Samsung", image!));
     }
 
     [Fact]
@@ -75,8 +73,7 @@ public class ProductBrandTests
     [InlineData(null)]
     [InlineData("")]
     [InlineData("   ")]
-    public void ChangeImageCover_WithInvalidImage_ShouldThrow(
-        string? image)
+    public void ChangeImageCover_WithInvalidImage_ShouldThrow(string? image)
     {
         var brand = CreateBrand();
 
