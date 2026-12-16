@@ -1,0 +1,6 @@
+@Mercora.Api_HostAddress = http://localhost:5083
+
+GET {{Mercora.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
