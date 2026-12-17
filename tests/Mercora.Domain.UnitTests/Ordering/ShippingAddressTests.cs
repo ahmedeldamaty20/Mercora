@@ -6,22 +6,10 @@ namespace Mercora.Domain.UnitTests.Ordering;
 public class ShippingAddressTests
 {
     private static ShippingAddress CreateAddress(
-        string firstName = "Ahmed",
-        string lastName = "Ali",
-        string phoneNumber = "01012345678",
-        string street = "Main Street",
-        string city = "Tanta",
-        string country = "Egypt",
-        string? postalCode = "31511")
+        string firstName = "Ahmed", string lastName = "Ali", string phoneNumber = "01012345678", string street = "Main Street",
+        string city = "Tanta", string country = "Egypt", string? postalCode = "31511")
     {
-        return new ShippingAddress(
-            firstName,
-            lastName,
-            phoneNumber,
-            street,
-            city,
-            country,
-            postalCode);
+        return new ShippingAddress(firstName, lastName, phoneNumber, street, city, country, postalCode);
     }
 
     [Fact]
@@ -42,11 +30,9 @@ public class ShippingAddressTests
     [InlineData(null)]
     [InlineData("")]
     [InlineData("   ")]
-    public void Constructor_InvalidFirstName_ThrowsException(
-        string? firstName)
+    public void Constructor_InvalidFirstName_ThrowsException(string? firstName)
     {
-        Assert.ThrowsAny<ArgumentException>(
-            () => CreateAddress(firstName: firstName!));
+        Assert.ThrowsAny<ArgumentException>(() => CreateAddress(firstName: firstName!));
     }
 
     [Theory]
@@ -64,44 +50,36 @@ public class ShippingAddressTests
     [InlineData(null)]
     [InlineData("")]
     [InlineData("   ")]
-    public void Constructor_InvalidPhoneNumber_ThrowsException(
-        string? phoneNumber)
+    public void Constructor_InvalidPhoneNumber_ThrowsException(string? phoneNumber)
     {
-        Assert.ThrowsAny<ArgumentException>(
-            () => CreateAddress(phoneNumber: phoneNumber!));
+        Assert.ThrowsAny<ArgumentException>(() => CreateAddress(phoneNumber: phoneNumber!));
     }
 
     [Theory]
     [InlineData(null)]
     [InlineData("")]
     [InlineData("   ")]
-    public void Constructor_InvalidStreet_ThrowsException(
-        string? street)
+    public void Constructor_InvalidStreet_ThrowsException(string? street)
     {
-        Assert.ThrowsAny<ArgumentException>(
-            () => CreateAddress(street: street!));
+        Assert.ThrowsAny<ArgumentException>(() => CreateAddress(street: street!));
     }
 
     [Theory]
     [InlineData(null)]
     [InlineData("")]
     [InlineData("   ")]
-    public void Constructor_InvalidCity_ThrowsException(
-        string? city)
+    public void Constructor_InvalidCity_ThrowsException(string? city)
     {
-        Assert.ThrowsAny<ArgumentException>(
-            () => CreateAddress(city: city!));
+        Assert.ThrowsAny<ArgumentException>(() => CreateAddress(city: city!));
     }
 
     [Theory]
     [InlineData(null)]
     [InlineData("")]
     [InlineData("   ")]
-    public void Constructor_InvalidCountry_ThrowsException(
-        string? country)
+    public void Constructor_InvalidCountry_ThrowsException(string? country)
     {
-        Assert.ThrowsAny<ArgumentException>(
-            () => CreateAddress(country: country!));
+        Assert.ThrowsAny<ArgumentException>(() => CreateAddress(country: country!));
     }
 
     [Fact]
@@ -113,7 +91,8 @@ public class ShippingAddressTests
             phoneNumber: " 01012345678 ",
             street: " Main Street ",
             city: " Tanta ",
-            country: " Egypt ");
+            country: " Egypt "
+        );
 
         Assert.Equal("Ahmed", address.FirstName);
         Assert.Equal("Ali", address.LastName);
@@ -127,8 +106,7 @@ public class ShippingAddressTests
     [InlineData(null)]
     [InlineData("")]
     [InlineData("   ")]
-    public void Constructor_EmptyPostalCode_SetsNull(
-        string? postalCode)
+    public void Constructor_EmptyPostalCode_SetsNull(string? postalCode)
     {
         var address = CreateAddress(postalCode: postalCode);
 
@@ -230,7 +208,8 @@ public class ShippingAddressTests
             street: " Main Street ",
             city: " Tanta ",
             country: " Egypt ",
-            postalCode: "   ");
+            postalCode: "   "
+        );
 
         Assert.Equal(first, second);
     }
@@ -241,8 +220,8 @@ public class ShippingAddressTests
         var first = CreateAddress();
         var second = CreateAddress();
 
-        Assert.Equal(
-            first.GetHashCode(),
-            second.GetHashCode());
+        Assert.Equal(first.GetHashCode(), second.GetHashCode());
     }
+
+
 }
