@@ -340,4 +340,26 @@ public class DeliveryMethodTests
         Assert.NotSame(first, second);
         Assert.Equal(first, second);
     }
+
+    [Fact]
+    public void ChangeCost_InvalidPrecision_PreservesState()
+    {
+        var method = CreateMethod();
+
+        var originalCost = method.Cost;
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => method.ChangeCost(50.123m));
+
+        Assert.Equal(originalCost, method.Cost);
+    }
+
+    [Fact]
+    public void ChangeCost_ValidPrecision_UpdatesCost()
+    {
+        var method = CreateMethod();
+
+        method.ChangeCost(50.99m);
+
+        Assert.Equal(50.99m, method.Cost);
+    }
 }

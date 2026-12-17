@@ -160,4 +160,18 @@ public class DeliveryMethodSnapshotTests
 
         Assert.Equal(first.GetHashCode(), second.GetHashCode());
     }
+
+    [Fact]
+    public void Constructor_InvalidCostPrecision_ThrowsException()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => CreateSnapshot(cost: 50.123m));
+    }
+
+    [Fact]
+    public void Constructor_ValidCostPrecision_PreservesCost()
+    {
+        var snapshot = CreateSnapshot(cost: 50.99m);
+
+        Assert.Equal(50.99m, snapshot.Cost);
+    }
 }

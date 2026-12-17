@@ -58,6 +58,8 @@ public class Product : BaseEntity
         if (price <= 0)
             throw new ArgumentOutOfRangeException(nameof(price), "Product price must be greater than zero.");
 
+        MoneyPrecision.Validate(price, nameof(price));
+
         Price = price;
     }
 

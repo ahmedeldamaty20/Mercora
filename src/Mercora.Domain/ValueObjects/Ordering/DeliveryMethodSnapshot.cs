@@ -1,4 +1,6 @@
-﻿namespace Mercora.Domain.ValueObjects.Ordering;
+﻿using Mercora.Domain.Common;
+
+namespace Mercora.Domain.ValueObjects.Ordering;
 
 public sealed record DeliveryMethodSnapshot
 {
@@ -25,6 +27,8 @@ public sealed record DeliveryMethodSnapshot
 
         if (cost < 0)
             throw new ArgumentOutOfRangeException(nameof(cost), "Delivery cost cannot be negative.");
+
+        MoneyPrecision.Validate(cost, nameof(cost));
 
         DeliveryMethodId = deliveryMethodId;
         Name = name.Trim();

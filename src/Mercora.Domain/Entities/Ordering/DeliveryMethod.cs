@@ -44,6 +44,8 @@ public class DeliveryMethod : BaseEntity
         if (cost < 0)
             throw new ArgumentOutOfRangeException(nameof(cost), "Delivery cost cannot be negative.");
 
+        MoneyPrecision.Validate(cost, nameof(cost));
+
         Cost = cost;
     }
 

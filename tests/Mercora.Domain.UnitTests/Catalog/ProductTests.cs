@@ -403,4 +403,26 @@ public class ProductTests
 
         Assert.Equal("image.jpg", Assert.Single(product.Images));
     }
+
+    [Fact]
+    public void ChangePrice_InvalidPrecision_PreservesState()
+    {
+        var product = CreateProduct();
+
+        var originalPrice = product.Price;
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => product.ChangePrice(100.123m));
+
+        Assert.Equal(originalPrice, product.Price);
+    }
+
+    [Fact]
+    public void ChangePrice_ValidPrecision_UpdatesPrice()
+    {
+        var product = CreateProduct();
+
+        product.ChangePrice(100.99m);
+
+        Assert.Equal(100.99m, product.Price);
+    }
 }
