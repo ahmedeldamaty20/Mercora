@@ -1,4 +1,5 @@
-﻿using ShoppingBasket = Mercora.Domain.Entities.Basket.Basket;
+﻿using Mercora.Domain.Entities.Basket;
+using ShoppingBasket = Mercora.Domain.Entities.Basket.Basket;
 
 namespace Mercora.Domain.UnitTests.Basket;
 public class BasketTests
@@ -658,5 +659,111 @@ public class BasketTests
         Assert.Contains(source.Items, item => item.ProductId == 1 && item.Quantity == 1);
 
         Assert.Contains(source.Items, item => item.ProductId == 2 && item.Quantity == 3);
+    }
+
+    [Fact]
+    public void MergeFrom_SuccessfulMerge_DoesNotModifySource()
+    {
+        var target = new ShoppingBasket("user-123");
+        var source = new ShoppingBasket("guest-123");
+
+        target.AddItem(1, 2);
+
+        source.AddItem(1, 3);
+        source.AddItem(2, 4);
+
+        target.MergeFrom(source);
+
+        Assert.Equal(2, source.Items.Count);
+
+        Assert.Contains(source.Items, item => item.ProductId == 1 && item.Quantity == 3);
+
+        Assert.Contains(source.Items, item => item.ProductId == 2 && item.Quantity == 4);
+
+        Assert.Equal("guest-123", source.Id);
+    }
+
+    [Fact]
+    public void MergeFrom_ModifyingTargetAfterMerge_DoesNotModifySource()
+    {
+        var target = new ShoppingBasket("user-123");
+        var source = new ShoppingBasket("guest-123");
+
+        source.AddItem(1, 3);
+
+        target.MergeFrom(source);
+
+        target.UpdateQuantity(1, 10);
+
+        Assert.Equal(10, Assert.Single(target.Items).Quantity);
+        Assert.Equal(3, Assert.Single(source.Items).Quantity);
+    }
+
+    [Fact]
+    public void MergeFrom_ModifyingSourceAfterMerge_DoesNotModifyTarget()
+    {
+        var target = new ShoppingBasket("user-123");
+        var source = new ShoppingBasket("guest-123");
+
+        source.AddItem(1, 3);
+
+        target.MergeFrom(source);
+
+        source.UpdateQuantity(1, 10);
+
+        Assert.Equal(3, Assert.Single(target.Items).Quantity);
+        Assert.Equal(10, Assert.Single(source.Items).Quantity);
+    }
+
+    [Fact]
+    public void MergeFrom_RepeatedOperation_AddsQuantitiesAgain()
+    {
+        var target = new ShoppingBasket("user-123");
+        var source = new ShoppingBasket("guest-123");
+
+        target.AddItem(1, 2);
+        source.AddItem(1, 3);
+
+        target.MergeFrom(source);
+        target.MergeFrom(source);
+
+        Assert.Equal(8, Assert.Single(target.Items).Quantity);
+        Assert.Equal(3, Assert.Single(source.Items).Quantity);
+    }
+
+    [Fact]
+    public void Items_ExternalClearAttempt_DoesNotModifyBasket()
+    {
+        var basket = CreateBasket();
+
+        basket.AddItem(1, 2);
+
+        if (basket.Items is ICollection<BasketItem> collection)
+        {
+            Assert.Throws<NotSupportedException>(() => collection.Clear());
+        }
+
+        var item = Assert.Single(basket.Items);
+
+        Assert.Equal(1, item.ProductId);
+        Assert.Equal(2, item.Quantity);
+    }
+
+    [Fact]
+    public void Items_ExternalRemoveAttempt_DoesNotModifyBasket()
+    {
+        var basket = CreateBasket();
+
+        basket.AddItem(1, 2);
+
+        var item = Assert.Single(basket.Items);
+
+        if (basket.Items is ICollection<BasketItem> collection)
+        {
+            Assert.Throws<NotSupportedException>(() => collection.Remove(item));
+        }
+
+        Assert.Single(basket.Items);
+        Assert.Equal(2, Assert.Single(basket.Items).Quantity);
     }
 }
