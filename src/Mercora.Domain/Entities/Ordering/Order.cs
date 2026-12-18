@@ -99,4 +99,151 @@ public sealed class Order : BaseEntity
 
         return result;
     }
+
+    private void ValidateOperationTime(DateTimeOffset nowUtc)
+    {
+        if (nowUtc.Offset != TimeSpan.Zero || nowUtc < CreatedAtUtc)
+        {
+            throw new ArgumentException("Operation time must be UTC and cannot precede order creation.", nameof(nowUtc));
+        }
+    }
+
+    public bool ExpireReservation(DateTimeOffset nowUtc)
+    {
+        ValidateOperationTime(nowUtc);
+
+        if (Status != OrderStatus.Pending)
+            return false;
+
+        if (nowUtc < ReservationExpiresAtUtc)
+            return false;
+
+        Status = OrderStatus.Expired;
+
+        return true;
+    }
+
+    public void RecordPaymentFailed(DateTimeOffset nowUtc)
+    {
+        ValidateOperationTime(nowUtc);
+
+        if (Status != OrderStatus.Pending)
+            return;
+
+        PaymentStatus = PaymentStatus.Failed;
+
+        ExpireReservation(nowUtc);
+    }
+
+    public void RetryPayment(DateTimeOffset nowUtc)
+    {
+        ValidateOperationTime(nowUtc);
+
+        if (Status != OrderStatus.Pending)
+        {
+            throw new InvalidOperationException("Only pending orders can retry payment.");
+        }
+
+        if (PaymentStatus != PaymentStatus.Failed)
+        {
+            throw new InvalidOperationException("Payment must have failed before retrying.");
+        }
+
+        if (nowUtc >= ReservationExpiresAtUtc)
+        {
+            throw new InvalidOperationException("The inventory reservation has expired.");
+        }
+
+        PaymentStatus = PaymentStatus.Pending;
+    }
+
+    public void RecordPaymentSucceeded(DateTimeOffset nowUtc)
+    {
+        ValidateOperationTime(nowUtc);
+
+        // Ignore an already processed payment success.
+        if (PaymentStatus is PaymentStatus.Succeeded or PaymentStatus.RefundPending or PaymentStatus.Refunded)
+        {
+            return;
+        }
+
+        // An unpaid pending order may have expired.
+        ExpireReservation(nowUtc);
+
+        // A payment succeeded for an inactive order.
+        if (Status is OrderStatus.Cancelled or OrderStatus.Expired)
+        {
+            PaymentStatus = PaymentStatus.RefundPending;
+            return;
+        }
+
+        if (Status != OrderStatus.Pending)
+        {
+            throw new InvalidOperationException("Payment cannot be confirmed for this order.");
+        }
+
+        PaymentStatus = PaymentStatus.Succeeded;
+        Status = OrderStatus.Confirmed;
+    }
+
+    public void StartProcessing()
+    {
+        if (Status != OrderStatus.Confirmed || PaymentStatus != PaymentStatus.Succeeded)
+        {
+            throw new InvalidOperationException("Only confirmed and paid orders can be processed.");
+        }
+
+        Status = OrderStatus.Processing;
+    }
+
+    public void Ship()
+    {
+        if (Status != OrderStatus.Processing || PaymentStatus != PaymentStatus.Succeeded)
+        {
+            throw new InvalidOperationException("Only processing and paid orders can be shipped.");
+        }
+
+        Status = OrderStatus.Shipped;
+    }
+
+    public void Deliver()
+    {
+        if (Status != OrderStatus.Shipped || PaymentStatus != PaymentStatus.Succeeded)
+        {
+            throw new InvalidOperationException("Only shipped and paid orders can be delivered.");
+        }
+
+        Status = OrderStatus.Delivered;
+    }
+
+    public void Cancel()
+    {
+        if (Status == OrderStatus.Cancelled)
+            return;
+
+        if (Status is not (OrderStatus.Pending or OrderStatus.Confirmed or OrderStatus.Processing))
+        {
+            throw new InvalidOperationException("The order cannot be cancelled in its current state.");
+        }
+
+        if (PaymentStatus == PaymentStatus.Succeeded)
+        {
+            PaymentStatus = PaymentStatus.RefundPending;
+        }
+
+        Status = OrderStatus.Cancelled;
+    }
+
+    public void RecordRefundSucceeded()
+    {
+        if (PaymentStatus == PaymentStatus.Refunded)
+            return;
+
+        if (Status is not (OrderStatus.Cancelled or OrderStatus.Expired) || PaymentStatus != PaymentStatus.RefundPending)
+        {
+            throw new InvalidOperationException("The order does not have a pending refund.");
+        }
+
+        PaymentStatus = PaymentStatus.Refunded;
+    }
 }
